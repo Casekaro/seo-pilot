@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SEO Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #080b12;
+  --bg1:      #0d1117;
+  --bg2:      #111720;
+  --bg3:      #161d2a;
+  --border:   #1e2840;
+  --border2:  #253047;
+  --text:     #c9d1e0;
+  --text2:    #6b7a99;
+  --text3:    #3d4f6e;
+  --accent:   #4f7cff;
+  --accent2:  #3461db;
+  --green:    #2dd4a0;
+  --yellow:   #f5b944;
+  --red:      #f06474;
+  --purple:   #8b7cf8;
+  --mono:     'JetBrains Mono', monospace;
+  --sans:     'Inter', sans-serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; font-size: 13px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── Layout ── */
+.shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.sidebar { background: var(--bg1); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.main { overflow: hidden; }
+
+/* ── Sidebar ── */
+.brand { padding: 20px 16px 16px; border-bottom: 1px solid var(--border); }
+.brand-logo { width: 32px; height: 32px; background: var(--accent); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; margin-bottom: 10px; }
+.brand-name { font-family: var(--mono); font-size: 13px; font-weight: 700; color: #fff; letter-spacing: -.3px; }
+.brand-sub { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+
+.nav { padding: 12px 8px; flex: 1; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 500; color: var(--text2); transition: all .15s; margin-bottom: 2px; border: 1px solid transparent; }
+.nav-item:hover { background: var(--bg2); color: var(--text); }
+.nav-item.active { background: var(--accent)18; color: var(--accent); border-color: var(--accent)30; }
+.nav-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.nav-badge { margin-left: auto; background: var(--red)25; color: var(--red); font-size: 9px; padding: 2px 6px; border-radius: 99px; font-weight: 700; font-family: var(--mono); }
+
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--border); }
+.store-pill { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: var(--bg2); border-radius: 8px; border: 1px solid var(--border); }
+.store-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex-shrink: 0; animation: pulse 2s infinite; }
+.store-name { font-size: 11px; font-family: var(--mono); color: var(--text2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ── Tab panels ── */
+.panel { display: none; height: 100vh; overflow-y: auto; padding: 24px; animation: fadeIn .2s ease; }
+.panel.active { display: block; }
+
+/* ── Page header ── */
+.page-header { margin-bottom: 24px; }
+.page-title { font-size: 20px; font-weight: 700; color: #fff; letter-spacing: -.4px; margin-bottom: 4px; }
+.page-sub { font-size: 12px; color: var(--text2); }
+
+/* ── Stat grid ── */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat { background: var(--bg1); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.stat-val { font-family: var(--mono); font-size: 26px; font-weight: 700; letter-spacing: -1px; margin-bottom: 4px; }
+.stat-lbl { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.2px; }
+.stat-trend { font-size: 10px; margin-top: 6px; font-family: var(--mono); }
+
+/* ── Cards ── */
+.card { background: var(--bg1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin-bottom: 12px; }
+.card-title { font-size: 12px; font-weight: 600; color: #fff; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+
+/* ── Connection row ── */
+.conn-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 20px; }
+.conn { background: var(--bg1); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.conn-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.conn-name { font-size: 11px; font-weight: 600; color: var(--text); }
+.conn-status { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); }
+.conn-status.ok { background: var(--green); }
+.conn-status.err { background: var(--red); }
+.conn-status.loading { background: var(--yellow); animation: pulse 1s infinite; }
+.conn-detail { font-size: 10px; color: var(--text2); font-family: var(--mono); }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border2); background: var(--bg2); color: var(--text); font-size: 11px; font-weight: 600; font-family: var(--sans); cursor: pointer; transition: all .15s; white-space: nowrap; letter-spacing: .2px; }
+.btn:hover { border-color: var(--accent)60; color: #fff; }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent2); border-color: var(--accent2); }
+.btn-green { background: var(--green)20; border-color: var(--green)40; color: var(--green); }
+.btn-green:hover { background: var(--green)30; }
+.btn-red { background: var(--red)20; border-color: var(--red)40; color: var(--red); }
+.btn-sm { padding: 5px 10px; font-size: 10px; }
+
+/* ── Inputs ── */
+.inp { background: var(--bg); border: 1px solid var(--border2); border-radius: 8px; padding: 8px 12px; color: #fff; font-size: 12px; font-family: var(--sans); outline: none; width: 100%; transition: border .15s; }
+.inp:focus { border-color: var(--accent)80; }
+.inp::placeholder { color: var(--text3); }
+textarea.inp { resize: vertical; line-height: 1.6; }
+.field { margin-bottom: 14px; }
+.field-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 1.2px; font-weight: 600; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+.field-hint { font-size: 10px; color: var(--text3); font-weight: 400; }
+
+/* ── Table ── */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; padding: 8px 10px; color: var(--text2); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; border-bottom: 1px solid var(--border); }
+th.r { text-align: right; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--border)80; font-size: 12px; }
+td.r { text-align: right; font-family: var(--mono); font-size: 11px; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: #ffffff04; }
+
+/* ── Badges ── */
+.badge { font-size: 9px; padding: 2px 7px; border-radius: 99px; font-weight: 700; font-family: var(--mono); display: inline-block; white-space: nowrap; letter-spacing: .3px; }
+.bg { background: var(--green)20; color: var(--green); }
+.br { background: var(--red)20; color: var(--red); }
+.by { background: var(--yellow)20; color: var(--yellow); }
+.bb { background: var(--accent)20; color: var(--accent); }
+.bp { background: var(--purple)20; color: var(--purple); }
+.bn { background: var(--text3)30; color: var(--text2); }
+
+/* ── Spinner ── */
+.spin { display: inline-block; width: 11px; height: 11px; border: 2px solid rgba(255,255,255,.1); border-top-color: currentColor; border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0; }
+
+/* ── Alerts ── */
+.alert { padding: 10px 14px; border-radius: 8px; font-size: 12px; margin-bottom: 12px; line-height: 1.6; }
+.alert-info { background: var(--accent)12; border: 1px solid var(--accent)25; color: var(--accent); }
+.alert-err  { background: var(--red)12; border: 1px solid var(--red)25; color: var(--red); }
+.alert-ok   { background: var(--green)12; border: 1px solid var(--green)25; color: var(--green); }
+.alert-warn { background: var(--yellow)12; border: 1px solid var(--yellow)25; color: var(--yellow); }
+.hidden { display: none !important; }
+
+/* ── Optimize layout ── */
+.optimize-shell { display: grid; grid-template-columns: 300px 1fr; gap: 0; height: calc(100vh - 48px); overflow: hidden; margin: -24px; }
+.opt-sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+.opt-sidebar-head { padding: 16px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.opt-sidebar-controls { padding: 10px 12px; border-bottom: 1px solid var(--border); flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; }
+.opt-list { flex: 1; overflow-y: auto; padding: 8px; }
+.opt-main { overflow-y: auto; padding: 20px; }
+
+/* ── Page item ── */
+.page-item { padding: 10px; border-radius: 8px; cursor: pointer; margin-bottom: 3px; border: 1px solid transparent; transition: all .1s; }
+.page-item:hover { background: var(--bg2); }
+.page-item.selected { background: var(--accent)10; border-color: var(--accent)30; }
+.page-item-url { font-size: 11px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 4px; font-family: var(--mono); }
+.page-item.selected .page-item-url { color: var(--accent); }
+.page-item-meta { display: flex; gap: 8px; align-items: center; font-size: 10px; color: var(--text2); font-family: var(--mono); }
+
+/* ── Gap tags ── */
+.gap-money    { background: var(--red)20;    color: var(--red);    font-size: 8px; padding: 1px 5px; border-radius: 3px; font-weight: 700; font-family: var(--mono); }
+.gap-striking { background: var(--yellow)20; color: var(--yellow); font-size: 8px; padding: 1px 5px; border-radius: 3px; font-weight: 700; font-family: var(--mono); }
+.gap-ctr      { background: var(--accent)20; color: var(--accent); font-size: 8px; padding: 1px 5px; border-radius: 3px; font-weight: 700; font-family: var(--mono); }
+.gap-ok       { background: var(--green)20;  color: var(--green);  font-size: 8px; padding: 1px 5px; border-radius: 3px; font-weight: 700; font-family: var(--mono); }
+
+/* ── Editor panel ── */
+.editor-header { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+.editor-url { font-family: var(--mono); font-size: 12px; color: var(--accent); margin-bottom: 6px; word-break: break-all; }
+.editor-stats { display: flex; gap: 16px; }
+.editor-stat { text-align: center; }
+.editor-stat-val { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+.editor-stat-lbl { font-size: 9px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+/* ── Section blocks ── */
+.section { background: var(--bg1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+.section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.2px; color: var(--text2); margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; }
+
+/* ── KW chips ── */
+.kw-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.kw-chip { font-size: 10px; padding: 3px 8px; border-radius: 5px; font-family: var(--mono); background: var(--bg2); border: 1px solid var(--border2); color: var(--text2); }
+.kw-chip.opp { border-color: var(--yellow)40; color: var(--yellow); background: var(--yellow)08; }
+
+/* ── Char counter ── */
+.char-row { display: flex; justify-content: space-between; margin-top: 4px; }
+.char-count { font-size: 10px; font-family: var(--mono); color: var(--text2); }
+.char-count.over { color: var(--red); }
+
+/* ── Push result ── */
+.push-result { background: var(--green)10; border: 1px solid var(--green)25; border-radius: 8px; padding: 12px 14px; margin-top: 10px; font-size: 12px; color: var(--green); }
+
+/* ── Settings ── */
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.settings-section { background: var(--bg1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+.settings-title { font-size: 12px; font-weight: 700; color: #fff; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.settings-icon { font-size: 14px; }
+
+/* ── File drop ── */
+.drop-zone { border: 2px dashed var(--border2); border-radius: 10px; padding: 24px; text-align: center; cursor: pointer; transition: all .15s; }
+.drop-zone:hover, .drop-zone.drag { border-color: var(--accent); background: var(--accent)08; }
+.drop-icon { font-size: 24px; margin-bottom: 8px; }
+.drop-text { font-size: 12px; color: var(--text2); }
+.drop-text strong { color: var(--accent); }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 99px; }
+
+/* ── Utilities ── */
+.flex { display: flex; align-items: center; }
+.flex-between { display: flex; align-items: center; justify-content: space-between; }
+.gap4 { gap: 4px; }
+.gap8 { gap: 8px; }
+.gap12 { gap: 12px; }
+.mt8 { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mb0 { margin-bottom: 0 !important; }
+.mono { font-family: var(--mono); }
+.c-green { color: var(--green); }
+.c-red { color: var(--red); }
+.c-yellow { color: var(--yellow); }
+.c-accent { color: var(--accent); }
+.c-muted { color: var(--text2); }
+.fw7 { font-weight: 700; }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text2); font-size: 12px; }
+.empty-icon { font-size: 28px; margin-bottom: 10px; opacity: .5; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .stat-grid { grid-template-columns: repeat(2,1fr); }
+  .conn-grid { grid-template-columns: 1fr; }
+  .optimize-shell { grid-template-columns: 1fr; }
+  .opt-sidebar { display: none; }
+  .settings-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-name">SEO Dashboard</div>
+      <div class="brand-sub">Shopify · GSC · AI</div>
+    </div>
+    <nav class="nav">
+      <div class="nav-item active" onclick="showTab('home')" id="nav-home">
+        <span class="nav-icon">◈</span> Home
+      </div>
+      <div class="nav-item" onclick="showTab('optimize')" id="nav-optimize">
+        <span class="nav-icon">⚡</span> Optimize
+        <span class="nav-badge hidden" id="nav-opp-count">0</span>
+      </div>
+      <div class="nav-item" onclick="showTab('settings')" id="nav-settings">
+        <span class="nav-icon">⚙</span> Settings
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="store-pill">
+        <div class="store-dot" id="store-dot"></div>
+        <div class="store-name" id="store-name-display">Loading...</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main ── -->
+  <main class="main">
+
+    <!-- ════ HOME ════ -->
+    <div class="panel active" id="panel-home">
+      <div class="page-header">
+        <div class="page-title">Overview</div>
+        <div class="page-sub" id="home-last-updated">Loading data...</div>
+      </div>
+
+      <!-- Connection status -->
+      <div class="conn-grid">
+        <div class="conn">
+          <div class="conn-head">
+            <span class="conn-name">Google Search Console</span>
+            <span class="conn-status" id="dot-gsc"></span>
+          </div>
+          <div class="conn-detail" id="detail-gsc">—</div>
+        </div>
+        <div class="conn">
+          <div class="conn-head">
+            <span class="conn-name">Google Sheets</span>
+            <span class="conn-status" id="dot-sheets"></span>
+          </div>
+          <div class="conn-detail" id="detail-sheets">—</div>
+        </div>
+        <div class="conn">
+          <div class="conn-head">
+            <span class="conn-name">Shopify</span>
+            <span class="conn-status" id="dot-shopify"></span>
+          </div>
+          <div class="conn-detail" id="detail-shopify">—</div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-val c-green" id="s-clicks">—</div>
+          <div class="stat-lbl">Total Clicks</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val c-accent" id="s-impr">—</div>
+          <div class="stat-lbl">Impressions</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val c-yellow" id="s-pos">—</div>
+          <div class="stat-lbl">Avg Position</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" style="color:var(--purple)" id="s-opp">—</div>
+          <div class="stat-lbl">Opportunities</div>
+          <div class="stat-trend c-muted" id="s-opp-sub"></div>
+        </div>
+      </div>
+
+      <!-- Top opportunities preview -->
+      <div class="card" id="home-opp-card">
+        <div class="card-title">
+          Top Opportunities
+          <button class="btn btn-primary btn-sm" onclick="showTab('optimize')">Open Optimizer →</button>
+        </div>
+        <div id="home-opp-body">
+          <div class="empty-state"><div class="empty-icon">📊</div>Loading opportunities...</div>
+        </div>
+      </div>
+
+      <!-- Errors -->
+      <div class="alert alert-err hidden" id="home-err"></div>
+    </div>
+
+    <!-- ════ OPTIMIZE ════ -->
+    <div class="panel" id="panel-optimize">
+      <div class="optimize-shell">
+
+        <!-- Left: page list -->
+        <div class="opt-sidebar">
+          <div class="opt-sidebar-head">
+            <div class="flex-between mb0" style="margin-bottom:8px">
+              <span style="font-size:12px;font-weight:700;color:#fff">Pages</span>
+              <span style="font-size:10px;color:var(--text2);font-family:var(--mono)" id="opt-count">0 pages</span>
+            </div>
+            <div class="flex gap8">
+              <button class="btn btn-primary btn-sm" onclick="loadOptPages()" id="btn-load-opt" style="flex:1">Load Pages</button>
+              <label class="btn btn-sm" style="cursor:pointer" title="Drop GSC CSV">
+                📂 CSV
+                <input type="file" accept=".csv" style="display:none" onchange="handleGscCsv(this)">
+              </label>
+            </div>
+          </div>
+          <div class="opt-sidebar-controls">
+            <input class="inp" id="opt-filter" placeholder="Filter pages..." oninput="renderOptList()" style="font-size:11px">
+            <select class="inp" id="opt-mode" onchange="renderOptList()" style="font-size:11px">
+              <option value="all">All Pages</option>
+              <option value="money">💰 Money Pages</option>
+              <option value="striking">🎯 Striking Distance</option>
+              <option value="ctr">📊 Low CTR</option>
+              <option value="collections">Collections only</option>
+              <option value="pages">Pages only</option>
+            </select>
+          </div>
+          <div class="opt-list" id="opt-list">
+            <div class="empty-state"><div class="empty-icon">📋</div>Load pages to begin</div>
+          </div>
+        </div>
+
+        <!-- Right: editor -->
+        <div class="opt-main" id="opt-main">
+          <div class="empty-state" style="padding-top:80px">
+            <div class="empty-icon">⚡</div>
+            <div style="font-size:14px;font-weight:600;color:#fff;margin-bottom:6px">Select a page to optimize</div>
+            <div>Load pages from the left panel, then click any page to start</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ════ SETTINGS ════ -->
+    <div class="panel" id="panel-settings">
+      <div class="page-header">
+        <div class="page-title">Settings</div>
+        <div class="page-sub">Store configuration and knowledge base</div>
+      </div>
+
+      <div class="alert alert-err hidden" id="settings-err"></div>
+      <div class="alert alert-ok hidden" id="settings-ok"></div>
+
+      <div class="settings-grid">
+
+        <!-- Store config -->
+        <div class="settings-section">
+          <div class="settings-title"><span class="settings-icon">🏪</span> Store Configuration</div>
+          <div class="field">
+            <div class="field-label">Shopify Store <span class="field-hint">e.g. casekaro24</span></div>
+            <input class="inp" id="cfg-store" placeholder="yourstore (without .myshopify.com)">
+          </div>
+          <div class="field">
+            <div class="field-label">Shopify Access Token</div>
+            <input class="inp" id="cfg-token" type="password" placeholder="shpat_...">
+          </div>
+          <div class="field">
+            <div class="field-label">GSC Site URL</div>
+            <input class="inp" id="cfg-gsc" placeholder="https://yourdomain.com">
+          </div>
+          <div class="field">
+            <div class="field-label">Google Sheet ID <span class="field-hint">from sheet URL</span></div>
+            <input class="inp" id="cfg-sheet" placeholder="1NWRFwMC4k...">
+          </div>
+          <div class="field">
+            <div class="field-label">GSC Date Range</div>
+            <div class="flex gap8">
+              <input class="inp" id="cfg-start" type="date" value="2025-12-01">
+              <input class="inp" id="cfg-end" type="date" value="2026-03-27">
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="saveConfig()" id="btn-save-cfg">Save Configuration</button>
+        </div>
+
+        <!-- Knowledge Base -->
+        <div class="settings-section">
+          <div class="settings-title"><span class="settings-icon">🧠</span> Knowledge Base</div>
+          <div style="font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6">Injected into every Claude prompt automatically. Better context = better SEO copy.</div>
+          <div class="field">
+            <div class="field-label">Store Name</div>
+            <input class="inp" id="kb-name" placeholder="CaseKaro">
+          </div>
+          <div class="field">
+            <div class="field-label">Niche / Product Type</div>
+            <input class="inp" id="kb-niche" placeholder="Phone cases for Indian market">
+          </div>
+          <div class="field">
+            <div class="field-label">Price Range</div>
+            <input class="inp" id="kb-price" placeholder="Hard ₹69, Soft ₹149, Metal ₹199, Glass ₹249">
+          </div>
+          <div class="field">
+            <div class="field-label">USPs <span class="field-hint">comma separated</span></div>
+            <input class="inp" id="kb-usps" placeholder="500+ designs, 13K reviews, Starting ₹69">
+          </div>
+          <div class="field">
+            <div class="field-label">Competitors</div>
+            <input class="inp" id="kb-comp" placeholder="Zapvi, Ringke, DailyObjects, Sirphire">
+          </div>
+          <div class="field">
+            <div class="field-label">Target Market</div>
+            <input class="inp" id="kb-market" placeholder="India, Hindi+English, mobile-first">
+          </div>
+          <div class="field">
+            <div class="field-label">Brand Voice</div>
+            <input class="inp" id="kb-voice" placeholder="Direct, price-forward, no fluff">
+          </div>
+          <div class="field">
+            <div class="field-label">SEO Rules <span class="field-hint">freeform instructions</span></div>
+            <textarea class="inp" id="kb-rules" rows="3" placeholder="Always mention ₹69 starting price. Target Hinglish keywords. FAQ-first for collection pages."></textarea>
+          </div>
+          <div class="field">
+            <div class="field-label">Blocked Words</div>
+            <input class="inp" id="kb-blocked" placeholder="cheap, low quality, ...">
+          </div>
+          <button class="btn btn-primary" onclick="saveConfig()" id="btn-save-kb">Save Knowledge Base</button>
+        </div>
+
+        <!-- GSC File Drop -->
+        <div class="settings-section">
+          <div class="settings-title"><span class="settings-icon">📂</span> GSC CSV Import</div>
+          <div style="font-size:11px;color:var(--text2);margin-bottom:14px;line-height:1.6">
+            Export from GSC → Performance → Pages or Queries → Download CSV. Drop here to use without API.
+          </div>
+          <div class="drop-zone" id="drop-pages" ondragover="e.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'pages')">
+            <div class="drop-icon">📄</div>
+            <div class="drop-text"><strong>Drop Pages CSV</strong> or click to browse</div>
+            <input type="file" accept=".csv" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="handleGscCsv(this,'pages')">
+          </div>
+          <div style="margin-top:8px">
+          <div class="drop-zone" id="drop-queries" ondragover="e.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event,'queries')">
+            <div class="drop-icon">🔍</div>
+            <div class="drop-text"><strong>Drop Queries CSV</strong> or click to browse</div>
+            <input type="file" accept=".csv" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="handleGscCsv(this,'queries')">
+          </div>
+          </div>
+          <div class="alert alert-ok hidden mt8" id="csv-ok"></div>
+        </div>
+
+        <!-- Status / debug -->
+        <div class="settings-section">
+          <div class="settings-title"><span class="settings-icon">🔌</span> Connection Status</div>
+          <div id="conn-debug" style="font-size:11px;font-family:var(--mono);color:var(--text2);line-height:2">Loading...</div>
+          <button class="btn mt8" onclick="autoLoad(true)">↺ Reload All</button>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────
+const WORKER = "https://my-api-proxy.support-6e5.workers.dev";
+
+// ── State ────────────────────────────────────────────────────────
+let cfg = {};
+let gscPages = [], gscQueries = [], shopifyCollections = [];
+let optPages = [];         // pages shown in optimizer
+let selectedPageIdx = null;
+let shopifyCache = {};     // handle → shopify data
+
+// ── Helpers ──────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const show = id => $(id)?.classList.remove("hidden");
+const hide = id => $(id)?.classList.add("hidden");
+const fmt = n => n >= 1e6 ? (n/1e6).toFixed(1)+'M' : n >= 1e4 ? (n/1e3).toFixed(0)+'k' : n >= 1e3 ? (n/1e3).toFixed(1)+'k' : (n||0).toLocaleString();
+const posColor = p => p <= 3 ? 'var(--green)' : p <= 10 ? 'var(--yellow)' : p <= 20 ? 'var(--accent)' : 'var(--red)';
+const slug = url => url.replace(/https?:\/\/[^\/]+/,'').replace(/\/$/,'') || '/';
+const handle = url => { const p = url.replace(/https?:\/\/[^\/]+/,'').split('/').filter(Boolean); return p.length >= 2 ? p[p.length-1] : p[0]||''; };
+const pageType = url => url.includes('/collections/') ? 'collections' : url.includes('/pages/') ? 'pages' : url.includes('/products/') ? 'products' : url.includes('/blogs/') ? 'blogs' : 'other';
+const shopifyType = url => url.includes('/collections/') ? 'collections' : url.includes('/pages/') ? 'pages' : null;
+const oppScore = p => Math.round(p.impressions * (1/Math.max(p.position,1)) * (p.position>10?2:p.position>5?1.5:1));
+const estGain  = p => Math.max(0, Math.round(p.impressions * 0.08) - p.clicks);
+
+function gapTag(p) {
+  const exp = {1:28,2:15,3:11,4:8,5:7,6:5,7:4,8:3.5,9:3,10:2.5};
+  const pr = Math.min(10,Math.max(1,Math.round(p.position)));
+  if (p.position > 15 && p.impressions >= 50000) return ['MONEY','gap-money'];
+  if (p.position >= 8 && p.position <= 20 && p.impressions >= 5000) return ['STRIKING','gap-striking'];
+  if (p.position <= 10 && p.impressions >= 5000 && (exp[pr]||3) - p.ctr > 1) return ['LOW CTR','gap-ctr'];
+  if (p.position <= 5) return ['PAGE 1','gap-ok'];
+  return ['',''];
+}
+
+// ── Tab switching ─────────────────────────────────────────────────
+function showTab(t) {
+  ['home','optimize','settings'].forEach(id => {
+    $('panel-'+id)?.classList.toggle('active', id===t);
+    $('nav-'+id)?.classList.toggle('active', id===t);
+  });
+}
+
+// ── API ──────────────────────────────────────────────────────────
+const api = {
+  async gsc(start, end, dimension='page', rowLimit=1000) {
+    const r = await fetch(`${WORKER}/gsc?site=${encodeURIComponent(cfg.gscSite||'https://casekaro.com')}`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ startDate:start, endDate:end, dimensions:[dimension], rowLimit })
+    });
+    return r.json();
+  },
+  async sheets(tab) {
+    const sheetId = cfg.sheetId || '1NWRFwMC4kROJt04WRE1SE06T-ofGEI6Wx6vYvrYrnXw';
+    const r = await fetch(`${WORKER}/sheets?sheetId=${sheetId}&range=${encodeURIComponent(tab+'!A:E')}`);
+    return r.json();
+  },
+  async shopifyRead(pt, h) {
+    const r = await fetch(`${WORKER}/shopify-read`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ pageType:pt, handle:h })
+    });
+    return r.json();
+  },
+  async shopifyCollections() {
+    const r = await fetch(`${WORKER}/shopify?endpoint=custom_collections&params=limit%3D250`);
+    return r.json();
+  },
+  async push(payload) {
+    const r = await fetch(`${WORKER}/shopify-full-push`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    return r.json();
+  },
+  async claude(messages, system, maxTokens=1500) {
+    const r = await fetch(`${WORKER}/claude`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'claude-haiku-4-5-20251001', max_tokens:maxTokens, system, messages })
+    });
+    const d = await r.json();
+    if (d.error) throw new Error(d.error.message || JSON.stringify(d.error));
+    const text = (d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim();
+    const clean = text.replace(/```[a-z]*\n?/gi,'').replace(/```/g,'').trim();
+    const si=clean.indexOf('{'); const ei=clean.lastIndexOf('}')+1;
+    if (si>=0&&ei>0) return { result: JSON.parse(clean.slice(si,ei)), usage: d.usage||{} };
+    throw new Error('Parse failed: '+clean.slice(0,80));
+  }
+};
+
+// ── Parse Sheets rows ─────────────────────────────────────────────
+function parseSheetRows(values) {
+  return (values||[]).slice(1).map(r => ({
+    name: r[0]||'',
+    clicks: parseInt((r[1]||'0').replace(/,/g,''))||0,
+    impressions: parseInt((r[2]||'0').replace(/,/g,''))||0,
+    ctr: parseFloat((r[3]||'0').replace('%',''))||0,
+    position: parseFloat(r[4])||0,
+  })).filter(r => r.name);
+}
+
+// ── Match queries to page ─────────────────────────────────────────
+function matchQueries(pageUrl) {
+  if (!gscQueries.length) return [];
+  const h = handle(pageUrl).toLowerCase();
+  const words = h.split('-').filter(w=>w.length>1);
+  if (!words.length) return [];
+  const brands = ['iphone','samsung','oneplus','nothing','motorola','moto','pixel','realme','vivo','oppo','redmi','poco','nokia','iqoo'];
+  return gscQueries.map(q => {
+    const ql = q.name.toLowerCase(); let score = 0;
+    words.forEach(w => { if (ql.includes(w)) score++; });
+    brands.forEach(b => { if (h.includes(b) && ql.includes(b)) score+=2; });
+    if ((h.includes('cover')||h.includes('case')) && (ql.includes('cover')||ql.includes('case'))) score++;
+    return {...q, score};
+  }).filter(q=>q.score>=2).sort((a,b)=>b.score-a.score||b.impressions-a.impressions).slice(0,10);
+}
+
+// ── Auto-load on startup ──────────────────────────────────────────
+async function autoLoad(force=false) {
+  // Load config first
+  try {
+    const r = await fetch(`${WORKER}/config`);
+    cfg = await r.json();
+    $('store-name-display').textContent = cfg.storeName || cfg.shopifyStore || 'casekaro';
+    populateSettingsForm();
+  } catch(e) { console.warn('Config load failed', e); }
+
+  // Set connection dots to loading
+  ['gsc','sheets','shopify'].forEach(s => {
+    const d = $('dot-'+s); if(d) { d.className='conn-status loading'; }
+  });
+  $('home-last-updated').textContent = 'Loading data...';
+
+  const start = cfg.gscStart || $('cfg-start')?.value || '2025-12-01';
+  const end   = cfg.gscEnd   || $('cfg-end')?.value   || '2026-03-27';
+  let errors = [];
+
+  // Load Sheets (primary)
+  try {
+    const [pd, qd] = await Promise.all([ api.sheets('Pages'), api.sheets('Queries') ]);
+    gscPages   = parseSheetRows(pd.values);
+    gscQueries = parseSheetRows(qd.values);
+    $('dot-sheets').className = 'conn-status ok';
+    $('detail-sheets').textContent = `${gscPages.length} pages · ${gscQueries.length} queries`;
+  } catch(e) {
+    $('dot-sheets').className = 'conn-status err';
+    $('detail-sheets').textContent = 'Connection failed';
+    errors.push('Sheets: '+e.message);
+    // Fallback: try GSC API for pages
+    try {
+      const gd = await api.gsc(start, end, 'page', 1000);
+      gscPages = (gd.rows||[]).map(r=>({ name:r.keys[0], clicks:r.clicks, impressions:r.impressions, ctr:r.ctr*100, position:r.position }));
+      const gq = await api.gsc(start, end, 'query', 1000);
+      gscQueries = (gq.rows||[]).map(r=>({ name:r.keys[0], clicks:r.clicks, impressions:r.impressions, ctr:r.ctr*100, position:r.position }));
+      $('dot-gsc').className = 'conn-status ok';
+      $('detail-gsc').textContent = `${gscPages.length} pages (API fallback)`;
+    } catch(e2) {
+      $('dot-gsc').className = 'conn-status err';
+      $('detail-gsc').textContent = 'Connection failed';
+      errors.push('GSC: '+e2.message);
+    }
+  }
+
+  // If Sheets worked, try GSC API for aggregate stats
+  if (gscPages.length && $('dot-gsc').className.includes('loading')) {
+    try {
+      const gd = await api.gsc(start, end, 'query', 500);
+      if (!gscQueries.length) gscQueries = (gd.rows||[]).map(r=>({ name:r.keys[0], clicks:r.clicks, impressions:r.impressions, ctr:r.ctr*100, position:r.position }));
+      $('dot-gsc').className = 'conn-status ok';
+      $('detail-gsc').textContent = `${start} → ${end}`;
+    } catch(e) {
+      $('dot-gsc').className = 'conn-status ok'; // sheets still works
+      $('detail-gsc').textContent = 'Via Sheets';
+    }
+  }
+
+  // Load Shopify collections
+  try {
+    const sd = await api.shopifyCollections();
+    shopifyCollections = sd.custom_collections || [];
+    $('dot-shopify').className = 'conn-status ok';
+    $('detail-shopify').textContent = `${shopifyCollections.length} collections`;
+  } catch(e) {
+    $('dot-shopify').className = 'conn-status err';
+    $('detail-shopify').textContent = 'Connection failed';
+    errors.push('Shopify: '+e.message);
+  }
+
+  updateHomeStats();
+  updateConnDebug();
+
+  if (errors.length) {
+    $('home-err').textContent = '⚠ ' + errors.join(' · ');
+    show('home-err');
+  } else {
+    hide('home-err');
+  }
+  $('home-last-updated').textContent = `Last updated ${new Date().toLocaleTimeString()}`;
+}
+
+// ── Update home stats ─────────────────────────────────────────────
+function updateHomeStats() {
+  const tc = gscPages.reduce((a,p)=>a+p.clicks,0);
+  const ti = gscPages.reduce((a,p)=>a+p.impressions,0);
+  const ap = gscPages.length ? gscPages.reduce((a,p)=>a+p.position,0)/gscPages.length : 0;
+  const money    = gscPages.filter(p=>p.position>15&&p.impressions>=50000).length;
+  const striking = gscPages.filter(p=>p.position>=8&&p.position<=20&&p.impressions>=5000).length;
+  const opp = money + striking;
+
+  $('s-clicks').textContent = fmt(tc);
+  $('s-impr').textContent   = fmt(ti);
+  $('s-pos').textContent    = ap.toFixed(1);
+  $('s-opp').textContent    = opp;
+  $('s-opp-sub').textContent = `${money} money · ${striking} striking`;
+
+  // Nav badge
+  if (opp > 0) { $('nav-opp-count').textContent = opp; show('nav-opp-count'); }
+
+  // Top opportunities table
+  const topOpps = [...gscPages]
+    .filter(p => p.impressions >= 5000 && p.position > 8)
+    .sort((a,b) => oppScore(b)-oppScore(a))
+    .slice(0,8);
+
+  if (topOpps.length) {
+    $('home-opp-body').innerHTML = `<table>
+      <thead><tr><th>Page</th><th class="r">Position</th><th class="r">Impressions</th><th class="r">Est. Gain</th><th class="r">Gap</th></tr></thead>
+      <tbody>${topOpps.map(p => {
+        const [tag, cls] = gapTag(p);
+        return `<tr>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--text)">${slug(p.name)}</td>
+          <td class="r" style="color:${posColor(p.position)};font-weight:700">#${p.position.toFixed(1)}</td>
+          <td class="r" style="color:var(--accent)">${fmt(p.impressions)}</td>
+          <td class="r" style="color:var(--green)">+${fmt(estGain(p))}</td>
+          <td class="r">${tag ? `<span class="${cls}">${tag}</span>` : '—'}</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  } else {
+    $('home-opp-body').innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div>No major gaps found</div>';
+  }
+}
+
+function updateConnDebug() {
+  $('conn-debug').innerHTML = [
+    `GSC Site: ${cfg.gscSite||'https://casekaro.com'}`,
+    `Sheet ID: ${(cfg.sheetId||'').slice(0,20)}...`,
+    `Shopify: ${cfg.shopifyStore||'casekaro24'}.myshopify.com`,
+    `Pages loaded: ${gscPages.length}`,
+    `Queries loaded: ${gscQueries.length}`,
+    `Collections: ${shopifyCollections.length}`,
+  ].map(l=>`<div>${l}</div>`).join('');
+}
+
+// ── Settings form ─────────────────────────────────────────────────
+function populateSettingsForm() {
+  const s = (id, val) => { const el=$(id); if(el&&val) el.value=val; };
+  s('cfg-store',  cfg.shopifyStore);
+  s('cfg-token',  cfg.shopifyToken);
+  s('cfg-gsc',    cfg.gscSite);
+  s('cfg-sheet',  cfg.sheetId);
+  s('cfg-start',  cfg.gscStart);
+  s('cfg-end',    cfg.gscEnd);
+  const kb = cfg.knowledgeBase || {};
+  s('kb-name',    kb.storeName);
+  s('kb-niche',   kb.niche);
+  s('kb-price',   kb.priceRange);
+  s('kb-usps',    kb.usps);
+  s('kb-comp',    kb.competitors);
+  s('kb-market',  kb.targetMarket);
+  s('kb-voice',   kb.brandVoice);
+  s('kb-rules',   kb.seoRules);
+  s('kb-blocked', kb.blockedWords);
+}
+
+async function saveConfig() {
+  hide('settings-err'); hide('settings-ok');
+  const payload = {
+    shopifyStore:  $('cfg-store')?.value?.trim(),
+    shopifyToken:  $('cfg-token')?.value?.trim(),
+    gscSite:       $('cfg-gsc')?.value?.trim(),
+    sheetId:       $('cfg-sheet')?.value?.trim(),
+    gscStart:      $('cfg-start')?.value,
+    gscEnd:        $('cfg-end')?.value,
+    knowledgeBase: {
+      storeName:    $('kb-name')?.value?.trim(),
+      niche:        $('kb-niche')?.value?.trim(),
+      priceRange:   $('kb-price')?.value?.trim(),
+      usps:         $('kb-usps')?.value?.trim(),
+      competitors:  $('kb-comp')?.value?.trim(),
+      targetMarket: $('kb-market')?.value?.trim(),
+      brandVoice:   $('kb-voice')?.value?.trim(),
+      seoRules:     $('kb-rules')?.value?.trim(),
+      blockedWords: $('kb-blocked')?.value?.trim(),
+    }
+  };
+  try {
+    const r = await fetch(`${WORKER}/config`, {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (d.success) {
+      cfg = { ...cfg, ...payload };
+      $('store-name-display').textContent = payload.knowledgeBase?.storeName || payload.shopifyStore || 'store';
+      $('settings-ok').textContent = '✓ Configuration saved';
+      show('settings-ok');
+      setTimeout(() => hide('settings-ok'), 3000);
+    } else throw new Error(JSON.stringify(d));
+  } catch(e) {
+    $('settings-err').textContent = '⚠ Save failed: '+e.message;
+    show('settings-err');
+  }
+}
+
+// ── GSC CSV import ────────────────────────────────────────────────
+function handleDrop(e, type) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag');
+  const file = e.dataTransfer?.files?.[0];
+  if (file) parseGscCsv(file, type);
+}
+
+function handleGscCsv(input, type='pages') {
+  const file = input.files?.[0];
+  if (file) parseGscCsv(file, type);
+}
+
+function parseGscCsv(file, type) {
+  const reader = new FileReader();
+  reader.onload = e => {
+    const lines = e.target.result.split('\n').filter(Boolean);
+    const headers = lines[0].split(',').map(h=>h.trim().toLowerCase().replace(/"/g,''));
+    const rows = lines.slice(1).map(line => {
+      const vals = line.split(',').map(v=>v.trim().replace(/"/g,''));
+      const obj = {};
+      headers.forEach((h,i) => obj[h] = vals[i]||'');
+      return obj;
+    }).filter(r => r['top pages'] || r['top queries'] || r['page'] || r['query'] || r['landing page'] || r['search query']);
+
+    const parsed = rows.map(r => ({
+      name: r['top pages'] || r['page'] || r['landing page'] || r['top queries'] || r['query'] || r['search query'] || '',
+      clicks: parseInt(r['clicks'])||0,
+      impressions: parseInt(r['impressions'])||0,
+      ctr: parseFloat((r['ctr']||'0').replace('%',''))||0,
+      position: parseFloat(r['position'])||0,
+    })).filter(r=>r.name);
+
+    if (type === 'pages') { gscPages = parsed; }
+    else { gscQueries = parsed; }
+
+    const okEl = $('csv-ok');
+    if (okEl) { okEl.textContent = `✓ ${type === 'pages' ? 'Pages' : 'Queries'} CSV loaded: ${parsed.length} rows`; show('csv-ok'); }
+    updateHomeStats();
+    if (type === 'pages') renderOptList();
+  };
+  reader.readAsText(file);
+}
+
+// ── Optimizer ────────────────────────────────────────────────────
+async function loadOptPages() {
+  const btn = $('btn-load-opt');
+  btn.disabled = true; btn.innerHTML = '<span class="spin"></span> Loading...';
+  optPages = gscPages
+    .filter(p => p.impressions >= 100)
+    .sort((a,b) => oppScore(b)-oppScore(a))
+    .map((p,i) => ({ ...p, _id:'p'+i, analyzed:false, pushed:false, shopData:null, result:null }));
+  $('opt-count').textContent = optPages.length+' pages';
+  renderOptList();
+  btn.disabled = false; btn.textContent = 'Reload';
+}
+
+function getFilteredOptPages() {
+  const mode   = $('opt-mode')?.value || 'all';
+  const filter = ($('opt-filter')?.value||'').toLowerCase();
+  const exp = {1:28,2:15,3:11,4:8,5:7,6:5,7:4,8:3.5,9:3,10:2.5};
+  let list = [...optPages];
+  if (mode==='money')       list = list.filter(p=>p.position>15&&p.impressions>=50000);
+  else if (mode==='striking')  list = list.filter(p=>p.position>=8&&p.position<=20&&p.impressions>=5000);
+  else if (mode==='ctr') {
+    list = list.filter(p=>{ const pr=Math.min(10,Math.max(1,Math.round(p.position))); return p.position<=10&&p.impressions>=5000&&(exp[pr]||3)-p.ctr>1; });
+  }
+  else if (mode==='collections') list = list.filter(p=>p.name.includes('/collections/'));
+  else if (mode==='pages')       list = list.filter(p=>p.name.includes('/pages/'));
+  if (filter) list = list.filter(p=>p.name.toLowerCase().includes(filter));
+  return list;
+}
+
+function renderOptList() {
+  if (!optPages.length) {
+    $('opt-list').innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div>Click Load Pages</div>';
+    return;
+  }
+  const list = getFilteredOptPages();
+  $('opt-count').textContent = list.length+'/'+optPages.length+' pages';
+  const [tag, cls] = ['',''];
+  $('opt-list').innerHTML = list.slice(0,100).map(p => {
+    const [t, c] = gapTag(p);
+    const isSelected = selectedPageIdx === p._id;
+    return `<div class="page-item${isSelected?' selected':''}" onclick="selectOptPage('${p._id}')">
+      <div class="page-item-url" title="${p.name}">${slug(p.name)}</div>
+      <div class="page-item-meta">
+        <span style="color:${posColor(p.position)};font-weight:700">#${p.position.toFixed(1)}</span>
+        <span>${fmt(p.impressions)} impr</span>
+        <span style="color:var(--green)">+${fmt(estGain(p))}</span>
+        ${t ? `<span class="${c}">${t}</span>` : ''}
+        ${p.pushed ? '<span class="gap-ok">PUSHED</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+async function selectOptPage(id) {
+  selectedPageIdx = id;
+  renderOptList();
+  const page = optPages.find(p=>p._id===id);
+  if (!page) return;
+
+  const main = $('opt-main');
+  const st = shopifyType(page.name);
+  const h = handle(page.name);
+  const keywords = matchQueries(page.name);
+  const [tag, tagCls] = gapTag(page);
+
+  // Show skeleton while fetching Shopify data
+  main.innerHTML = `<div style="animation:fadeIn .2s ease">
+    <div class="editor-header">
+      <div class="editor-url">${slug(page.name)}</div>
+      <div class="editor-stats">
+        <div class="editor-stat"><div class="editor-stat-val" style="color:${posColor(page.position)}">#${page.position.toFixed(1)}</div><div class="editor-stat-lbl">Position</div></div>
+        <div class="editor-stat"><div class="editor-stat-val c-accent">${fmt(page.impressions)}</div><div class="editor-stat-lbl">Impressions</div></div>
+        <div class="editor-stat"><div class="editor-stat-val c-green">${fmt(page.clicks)}</div><div class="editor-stat-lbl">Clicks</div></div>
+        <div class="editor-stat"><div class="editor-stat-val" style="color:var(--green)">+${fmt(estGain(page))}</div><div class="editor-stat-lbl">Est. Gain</div></div>
+      </div>
+    </div>
+    <div class="alert alert-info flex gap8"><span class="spin"></span> Fetching Shopify data...</div>
+  </div>`;
+
+  // Fetch Shopify content if not cached
+  if (!page.shopData && st && h) {
+    try {
+      const sd = await api.shopifyRead(st, h);
+      if (!sd.error) page.shopData = sd;
+    } catch(e) {}
+  }
+
+  renderOptEditor(page, keywords, tag, tagCls);
+}
+
+function renderOptEditor(page, keywords, tag, tagCls) {
+  const main = $('opt-main');
+  const sd = page.shopData;
+  const st = shopifyType(page.name);
+  const stripHtml = h => { const d=document.createElement('div'); d.innerHTML=h; return d.textContent||''; };
+  const bodyPreview = sd ? stripHtml((sd.body_html||'').replace(/\n?<!-- SEO SECTION BY CASEKARO AI -->[\s\S]*$/m,'')).slice(0,400) : '';
+
+  main.innerHTML = `<div style="animation:fadeIn .2s ease">
+    <!-- Header -->
+    <div class="editor-header">
+      <div class="flex-between" style="margin-bottom:6px">
+        <div class="editor-url">${slug(page.name)}</div>
+        ${tag ? `<span class="${tagCls}">${tag}</span>` : ''}
+      </div>
+      <div class="editor-stats">
+        <div class="editor-stat"><div class="editor-stat-val" style="color:${posColor(page.position)}">#${page.position.toFixed(1)}</div><div class="editor-stat-lbl">Position</div></div>
+        <div class="editor-stat"><div class="editor-stat-val c-accent">${fmt(page.impressions)}</div><div class="editor-stat-lbl">Impressions</div></div>
+        <div class="editor-stat"><div class="editor-stat-val c-green">${fmt(page.clicks)}</div><div class="editor-stat-lbl">Clicks</div></div>
+        <div class="editor-stat"><div class="editor-stat-val" style="color:var(--green)">+${fmt(estGain(page))}</div><div class="editor-stat-lbl">Est. Gain</div></div>
+      </div>
+    </div>
+
+    <!-- Matched keywords -->
+    <div class="section">
+      <div class="section-title">Matched Keywords <span style="color:var(--text2);font-weight:400">${keywords.length} found</span></div>
+      <div class="kw-chips">
+        ${keywords.length ? keywords.map(k=>`<span class="kw-chip ${k.position>=11&&k.position<=30?'opp':''}" title="pos #${k.position} · ${k.impressions} impr">"${k.name}" <span style="opacity:.6">#${k.position.toFixed(1)}</span></span>`).join('') : '<span style="font-size:11px;color:var(--text2)">No matches — Claude will use URL slug to derive keywords</span>'}
+      </div>
+    </div>
+
+    <!-- Current Shopify state -->
+    <div class="section">
+      <div class="section-title">Current Shopify Content</div>
+      ${sd ? `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px">
+          <div>
+            <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Meta Title</div>
+            <div style="font-size:12px;color:${sd.metaTitle?'var(--green)':'var(--red)'}">${sd.metaTitle||'⚠ Not set'}</div>
+          </div>
+          <div>
+            <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Meta Description</div>
+            <div style="font-size:12px;color:${sd.metaDesc?'var(--accent)':'var(--red)'}">${sd.metaDesc||'⚠ Not set'}</div>
+          </div>
+        </div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px">Body Content (${stripHtml(sd.body_html||'').length} chars)</div>
+        <div style="font-size:11px;color:var(--text2);line-height:1.6;max-height:60px;overflow:hidden">${bodyPreview||'<span style="color:var(--red)">Empty</span>'}</div>
+      ` : `<div style="font-size:11px;color:var(--text2)">${st ? 'Could not fetch from Shopify' : 'Not a pushable page type'}</div>`}
+    </div>
+
+    <!-- Enhance action -->
+    <div class="section" style="background:var(--accent)08;border-color:var(--accent)20">
+      <div class="section-title">Claude AI Enhancement</div>
+      <div class="flex gap8" style="margin-bottom:10px">
+        <button class="btn btn-primary" onclick="enhancePage('${page._id}')" id="enhance-btn-${page._id}">⚡ Enhance Meta + Content</button>
+        <span style="font-size:11px;color:var(--text2)" id="enhance-status-${page._id}"></span>
+      </div>
+      <div style="font-size:11px;color:var(--text2)">Uses Haiku · Knowledge base injected · ~₹0.54/page</div>
+    </div>
+
+    <!-- Editable output fields (shown after enhance) -->
+    <div id="edit-fields-${page._id}" class="hidden">
+      <div class="section">
+        <div class="section-title">Optimized Meta Tags</div>
+        <div class="field">
+          <div class="field-label">Meta Title <span class="field-hint" id="etc-${page._id}">0/60</span></div>
+          <input class="inp" id="et-${page._id}" style="color:var(--green);font-family:var(--mono)" oninput="updateCount('etc-${page._id}',this.value.length,60)">
+        </div>
+        <div class="field mb0">
+          <div class="field-label">Meta Description <span class="field-hint" id="edc-${page._id}">0/155</span></div>
+          <textarea class="inp" id="ed-${page._id}" rows="2" style="color:var(--accent)" oninput="updateCount('edc-${page._id}',this.value.length,155)"></textarea>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">SEO Content Block <span style="color:var(--text2);font-weight:400">appended to page body</span></div>
+        <textarea class="inp" id="ec-${page._id}" rows="7" style="font-family:var(--mono);font-size:11px"></textarea>
+      </div>
+
+      <div class="flex gap8" style="padding-top:4px">
+        <button class="btn" onclick="enhancePage('${page._id}')">↺ Regenerate</button>
+        ${st ? `<button class="btn btn-green" onclick="pushPage('${page._id}')" id="push-btn-${page._id}">▲ Push to Shopify</button>` : ''}
+        <span style="font-size:11px" id="push-status-${page._id}"></span>
+      </div>
+
+      ${page.pushed ? `<div class="push-result mt8">✓ Successfully pushed to Shopify</div>` : ''}
+    </div>
+  </div>`;
+}
+
+function updateCount(counterId, len, max) {
+  const el = $(counterId);
+  if (!el) return;
+  el.textContent = len+'/'+max;
+  el.className = 'field-hint' + (len > max ? ' c-red' : '');
+}
+
+async function enhancePage(id) {
+  const page = optPages.find(p=>p._id===id);
+  if (!page) return;
+  const btn = $('enhance-btn-'+id);
+  const status = $('enhance-status-'+id);
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span> Claude thinking...'; }
+  if (status) status.textContent = '';
+
+  try {
+    const keywords = matchQueries(page.name);
+    const sd = page.shopData;
+    const stripHtml = h => { const d=document.createElement('div'); d.innerHTML=h; return d.textContent||''; };
+    const existingBody = sd?.body_html || '';
+    const cleanBody = existingBody.replace(/\n?<!-- SEO SECTION BY CASEKARO AI -->[\s\S]*$/m,'');
+    const kb = cfg.knowledgeBase || {};
+
+    const prompt = `You are a senior SEO analyst optimizing a Shopify page for ${kb.storeName||'CaseKaro'} (${cfg.gscSite||'casekaro.com'}).
+
+PAGE: ${page.name}
+POSITION: #${page.position.toFixed(1)} | IMPRESSIONS: ${page.impressions.toLocaleString()} | CLICKS: ${page.clicks.toLocaleString()} | CTR: ${page.ctr.toFixed(2)}%
+
+CURRENT STATE:
+- Meta title: ${sd?.metaTitle||'NOT SET'}
+- Meta desc: ${sd?.metaDesc||'NOT SET'}
+- Body length: ${stripHtml(cleanBody).length} chars
+- Body preview: ${stripHtml(cleanBody).slice(0,400)}
+
+TARGET KEYWORDS (real GSC data):
+${keywords.slice(0,10).map(k=>`- "${k.name}" → #${k.position.toFixed(1)}, ${k.impressions.toLocaleString()} impr, ${k.clicks} clicks`).join('\n')||'Derive from URL slug: '+slug(page.name)}
+
+STORE CONTEXT:
+- Price range: ${kb.priceRange||'Hard ₹69, Soft ₹149, Metal ₹199, Glass ₹249'}
+- USPs: ${kb.usps||'500+ designs, 13K reviews, Starting ₹69'}
+- Competitors: ${kb.competitors||'Zapvi, Ringke, DailyObjects'}
+- Brand voice: ${kb.brandVoice||'Direct, price-forward'}
+- SEO rules: ${kb.seoRules||'FAQ-first, Hinglish keywords, always mention ₹69 price hook'}
+
+TASK:
+1. Meta title: include primary keyword + price hook or design count. Max 60 chars.
+2. Meta desc: primary KW in first 60 chars + social proof + CTA. Max 155 chars.
+3. SEO content: ${stripHtml(cleanBody).length > 500 ? 'Page has content — add FAQ section only (4-5 Qs targeting long-tail keywords). Use h3 for questions, p for answers.' : 'Write 200-250 words: intro with primary KW, features, why choose section, FAQ (3-4 Qs). Short sentences. Human tone.'}
+   Use only: h2, h3, p, strong, ul, li. No divs, no classes, no inline styles.
+
+Return ONLY JSON:
+{
+  "metaTitle": "",
+  "metaDesc": "",
+  "seoContent": "",
+  "primaryKeyword": "",
+  "strategy": "one sentence on what changed and why"
+}`;
+
+    const { result, usage } = await api.claude([{role:'user',content:prompt}],
+      'You are an enterprise SEO analyst. Return ONLY valid JSON. No markdown. No preamble.', 1800);
+
+    // Populate fields
+    const setVal = (id, val) => { const el=$(id); if(el) el.value=val||''; };
+    setVal('et-'+id, result.metaTitle);
+    setVal('ed-'+id, result.metaDesc);
+    setVal('ec-'+id, result.seoContent);
+    updateCount('etc-'+id, (result.metaTitle||'').length, 60);
+    updateCount('edc-'+id, (result.metaDesc||'').length, 155);
+    show('edit-fields-'+id);
+
+    page.result = result;
+    page.analyzed = true;
+
+    const costUsd = ((usage.input_tokens||0)*1/1e6) + ((usage.output_tokens||0)*5/1e6);
+    if (status) status.innerHTML = `<span style="color:var(--green)">✓ ${result.primaryKeyword}</span> · <span style="color:var(--text2);font-size:10px">${usage.input_tokens||0}+${usage.output_tokens||0} tokens · $${costUsd.toFixed(4)}</span>`;
+
+  } catch(e) {
+    if (status) status.innerHTML = `<span style="color:var(--red)">⚠ ${e.message}</span>`;
+  }
+  if (btn) { btn.disabled=false; btn.innerHTML='⚡ Enhance Meta + Content'; }
+}
+
+async function pushPage(id) {
+  const page = optPages.find(p=>p._id===id);
+  if (!page) return;
+  const st = shopifyType(page.name);
+  const h = handle(page.name);
+  if (!st||!h) return;
+
+  const metaTitle = $('et-'+id)?.value||'';
+  const metaDesc  = $('ed-'+id)?.value||'';
+  const seoContent = $('ec-'+id)?.value||'';
+
+  if (!metaTitle && !metaDesc && !seoContent) {
+    $('push-status-'+id).textContent = '⚠ Nothing to push'; return;
+  }
+  if (!confirm(`Push to Shopify?\n${slug(page.name)}\nTitle: ${metaTitle}`)) return;
+
+  const btn = $('push-btn-'+id);
+  const status = $('push-status-'+id);
+  if (btn) { btn.disabled=true; btn.innerHTML='<span class="spin"></span> Pushing...'; }
+
+  try {
+    const d = await api.push({ pageType:st, handle:h, pageTitle:'', metaTitle, metaDesc, seoContentHtml:seoContent });
+    if (d.error) throw new Error(d.error);
+    page.pushed = true;
+    delete shopifyCache[page.name]; // invalidate cache
+    if (status) status.innerHTML = `<span style="color:var(--green)">✓ Pushed · title:${d.metaTitlePushed?'✓':'✗'} desc:${d.metaDescPushed?'✓':'✗'}${d.contentPushed?' content:✓':''}</span>`;
+    renderOptList();
+  } catch(e) {
+    if (status) status.innerHTML = `<span style="color:var(--red)">⚠ ${e.message}</span>`;
+  }
+  if (btn) { btn.disabled=false; btn.textContent='▲ Push to Shopify'; }
+}
+
+// ── Init ──────────────────────────────────────────────────────────
+autoLoad();
+</script>
+</body>
+</html>
